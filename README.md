@@ -1,6 +1,19 @@
 # Banner-Editor-Coop-Compatibility-patch-Bannerlord-Coop-
 vibes maxed - code wack 
 
+How to install
+
+Requirments
+Bannerlord 1.5.7 (not tested on any other versions.)
+https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases (tested on 0.1.9)
+[Banner Editor 1.1.1.0
+](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944?tab=files)
+
+Simply drop the unzipped "DedicatedServer.CoopBannerColourFix" into your Bannerlord's Modules folder, if you're using a dedicated server, you'll want to also do the same for the server.
+Server: \DedicatedServer\engine\Modules
+Game: \Steam\steamapps\common\Mount & Blade II Bannerlord
+
+
 Coop Banner Colour Fix
 Keeps player banner colours in Bannerlord Coop when players use another banner editor, such as
 Banner Editor. Without it, an edited banner goes back
