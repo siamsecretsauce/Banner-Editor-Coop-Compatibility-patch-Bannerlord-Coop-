@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Module>
     <Name value="Coop Banner Colour Fix"/>
-    <Id value="DedicatedServer.CoopBannerColourFix"/>
-    <Version value="v1.1.0"/>
+    <Id value="CoopBannerColourFix"/>
+    <Version value="v1.1.1"/>
     <ModuleType value="Community"/>
     <Official value="false"/>
     <DefaultModule value="false"/>
@@ -16,7 +16,7 @@
     <SubModules>
         <SubModule>
             <Name value="Coop Banner Colour Fix"/>
-            <DLLName value="DedicatedServer.CoopBannerColourFix.dll"/>
+            <DLLName value="CoopBannerColourFix.dll"/>
             <SubModuleClassType value="CoopBannerColourFix.SubModule"/>
             <Tags/>
         </SubModule>

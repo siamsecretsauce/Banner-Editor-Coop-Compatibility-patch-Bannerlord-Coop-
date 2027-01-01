@@ -9,7 +9,7 @@ static class Boot
     {
         if (args.Length == 0)
         {
-            Console.WriteLine("Give the path of DedicatedServer.CoopBannerColourFix.dll. See README.md.");
+            Console.WriteLine("Give the path of CoopBannerColourFix.dll. See README.md.");
             return 2;
         }
 
