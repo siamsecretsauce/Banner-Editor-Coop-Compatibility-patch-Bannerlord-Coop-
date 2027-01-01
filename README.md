@@ -18,6 +18,8 @@ Server: \DedicatedServer\engine\Modules
 
 Game: \Steam\steamapps\common\Mount & Blade II Bannerlord
 
+Is is generally wise to load this after both Banner Editor and BLCoop
+
 
 Coop Banner Colour Fix
 Keeps player banner colours in Bannerlord Coop when players use another banner editor, such as
