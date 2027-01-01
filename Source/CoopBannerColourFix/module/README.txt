@@ -1,10 +1,13 @@
-Coop Banner Colour Fix v1.1.0
+Coop Banner Colour Fix v1.1.1
 For Bannerlord 1.5.7 and Bannerlord Coop 0.1.9. Made for use with Banner Editor (Nexus 4944).
 
 This is a separate, unofficial module. It contains nothing from Banner Editor or Coop and does not change
 their files. Version 1.0.0 was used on one dedicated server with several players. The kingdom part, new in
 1.1.0, has passed automated tests but has not been tried in game yet. Keep a copy of your server's save before
 you first use it.
+
+NEW IN 1.1.1
+The module is now called CoopBannerColourFix, so managers no longer show it as server only. Nothing else changed.
 
 NEW IN 1.1.0
 Kingdoms founded by players keep their banner colours, both when the kingdom is founded and after its ruler
@@ -22,18 +25,19 @@ WHAT IT DOES
 
 INSTALL (the server and every player)
 1. Close the game and stop the server. Back up the server's save.
-2. Copy the folder DedicatedServer.CoopBannerColourFix into the Modules folder:
+2. Copy the folder CoopBannerColourFix into the Modules folder:
    - on each player's PC, the game's Modules folder;
    - on the server, the Modules folder the server loads its mods from.
 3. If Windows marks the files as downloaded, right-click the DLL in both bin folders, choose Properties and
    tick Unblock.
 4. Turn the module on, below Coop and Banner Editor in the load order.
-Coop does not compare modules whose name starts with "DedicatedServer.", so a player who forgets it can still
-join. That player will see repainted banners, and their own edits will not be saved.
+Coop compares this module like any other mod: the server and every player need it turned on, in the same version, or
+the player can't join.
+UPDATING FROM 1.0.0 OR 1.1.0: delete the old folder DedicatedServer.CoopBannerColourFix on the server and every PC.
+Don't run both.
 
-UPDATING FROM 1.0.0
-Replace the folder on the server and on every PC. The server matters most, because it saves the banners. A
-ruler whose kingdom banner already lost its colours has to edit it once more.
+KINGDOMS FROM BEFORE 1.1.0
+A ruler whose kingdom banner already lost its colours has to edit it once more.
 
 FIRST USE
 Each clan leader edits the banner once more (or pastes the code again) and confirms. Colours the server never
@@ -47,7 +51,7 @@ HOW TO TEST
    checks it, leaves, joins again and checks it again. Then restart the server and check once more. If you
    can, also found a new kingdom with a clan that has a banner with several colours.
 The module writes CoopBannerColourFix.log in its own folder. It starts afresh with each start.
-- "v1.1.0 ready"                             the module is running
+- "v1.1.1 ready"                             the module is running
 - "edit: ... sent to the server"             your edit was passed to Coop (player's log)
 - "load: ... repainted ... and put back"     the repaint happened and was undone
 - "load: ... shared one banner ..."          an older player kingdom was repaired (server's log, first start)

@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $net = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
-$name = 'DedicatedServer.CoopBannerColourFix'
+$name = 'CoopBannerColourFix'
 $needed = @(
     (Join-Path $net 'csc.exe'), (Join-Path $net 'netstandard.dll'),
     (Join-Path $GameBin 'TaleWorlds.Core.dll'), (Join-Path $GameBin 'TaleWorlds.MountAndBlade.dll'),

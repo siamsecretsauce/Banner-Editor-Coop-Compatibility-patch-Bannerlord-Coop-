@@ -6,7 +6,7 @@ to the one from character creation after a relog or a server restart, or keeps i
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.1.1 |
 | Game | 1.5.7 |
 | Bannerlord Coop | 0.1.9 |
 | Banner Editor | 1.1.1.0 |
@@ -67,22 +67,23 @@ Game and Coop members are looked up by name. If one is missing, the module logs 
 ## Install
 
 1. Stop the server, close the game and back up the server's save.
-2. Get the module zip from Releases and copy `DedicatedServer.CoopBannerColourFix` into the game's `Modules` folder on
+2. Download `CoopBannerColourFix.zip` from this repository's [Downloads](../../Downloads) folder, unzip it and copy `CoopBannerColourFix` into the game's `Modules` folder on
    every PC, and into the server's `engine\Modules` folder.
 3. Turn it on, below Coop and Banner Editor in the load order.
 4. Each clan leader edits or pastes their banner once more and returns to the map. Colours the server never received
    can't be recovered.
 
-The id starts with `DedicatedServer.` so that Coop's join check skips it. Some managers show it as server only because
-of that, but **players need it too**. A player without it can still join, but sees repainted banners, and their edits
-aren't saved.
+Coop's join check compares this module like any other mod, so the server and every player need the same version turned on,
+or the player can't join.
+
+**Updating from 1.0.0 or 1.1.0:** the module was called `DedicatedServer.CoopBannerColourFix` then, which made some
+managers show it as server only. Delete that folder on the server and every PC, and don't run both.
 
 The module writes `CoopBannerColourFix.log` in its own folder.
 
-## Updating from 1.0.0
+## Kingdoms from before 1.1.0
 
-Update the server first: it holds the saved banner, so kingdom colours are only kept with 1.1.0 there. By reading the
-code, 1.0.0 and 1.1.0 can be mixed without harm, but this hasn't been tested, and everyone should get 1.1.0. A ruler
+Kingdom colours are only kept if the server has 1.1.0 or later. A ruler
 whose kingdom banner already lost its colours has to edit it once more.
 
 ## Testing so far
@@ -90,7 +91,7 @@ whose kingdom banner already lost its colours has to edit it once more.
 **In game, version 1.0.0:** one dedicated server with several players. An edit showed up for the other players, and it
 survived a relog and a server restart. Testers then reported that player kingdoms didn't keep theirs.
 
-**In game, version 1.1.0:** not tested yet.
+**In game, version 1.1.0 and later:** not confirmed yet.
 
 **Automated:** 85 checks, plus 2 for missing game or Coop parts. They run the game's clan, kingdom and banner code,
 Harmony, and Coop's message broker, `PlayerBannerHandler`, leader check, empty banner repair and
@@ -99,7 +100,7 @@ screen are stand-ins. Founding runs the game's kingdom setup and clan code, but 
 Coop's AutoSync patches aren't running.
 
 **Coop development branch:** at `ed965a9e7` (30 December 2026) the types this module looks up still have the same names,
-and both causes are still in the code. The module has not been run against it.
+and causes 1 and 2 are still in the code. The module has not been run against it.
 
 ## Known limits
 
@@ -142,14 +143,14 @@ $env:GAME_BIN    = "...\Mount & Blade II Bannerlord\bin\Win64_Shipping_Client"
 $env:SANDBOX_BIN = "...\Modules\SandBox\bin\Win64_Shipping_Client"
 $env:COOP_BIN    = "...\Modules\Coop\bin\Win64_Shipping_Client"
 $env:HARMONY_BIN = "...\folder with a .NET build of 0Harmony.dll 2.4.2, such as the dedicated server's bin folder"
-dotnet run --project tests\Tests.csproj -c Release -- "path\to\DedicatedServer.CoopBannerColourFix.dll"
+dotnet run --project tests\Tests.csproj -c Release -- "path\to\CoopBannerColourFix.dll"
 ```
 
 Add `nomethod` or `nocoop` at the end to run one of the two missing part checks.
 
 ## Credits and licence
 
-The code was written with Claude (Anthropic's AI model), then tested in game on a player-run server.
+The code was written with Claude (Anthropic's AI model). Version 1.0.0 was tested in game on a player-run server.
 
-[MIT](LICENSE). Bannerlord Coop, Banner Editor and Mount & Blade II: Bannerlord belong to their own authors. Banner Editor is by
+[GPL-3.0](LICENSE). Bannerlord Coop, Banner Editor and Mount & Blade II: Bannerlord belong to their own authors. Banner Editor is by
 BlocTheWorker. Get it from its Nexus page.
