@@ -12,7 +12,9 @@ Banner Editor	1.1.1.0
 Needed on	the dedicated server and every player's PC
 This is an unofficial module. It contains no code or files from Banner Editor, Bannerlord Coop or the game, and it
 does not change theirs.
-Cause
+
+Cause:
+
 There are two separate problems.
 1. The edit never reaches the server. Coop publishes `PlayerBannerChanged` from one place for player edits:
 `BannerEditorDonePatch`, a postfix on the game's `GauntletBannerEditorScreen.OnDone`. Banner Editor puts its own screen
