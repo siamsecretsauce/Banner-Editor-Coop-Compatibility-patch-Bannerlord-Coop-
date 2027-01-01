@@ -12,7 +12,7 @@ https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases (tested on 0.1.9
 [Banner Editor 1.1.1.0
 ](https://www.nexusmods.com/mountandblade2bannerlord/mods/4944?tab=files)
 
-Simply drop the unzipped "DedicatedServer.CoopBannerColourFix" into your Bannerlord's Modules folder, if you're using a dedicated server, you'll want to also do the same for the server.
+Simply drop the unzipped "CoopBannerColourFix" into your Bannerlord's Modules folder, if you're using a dedicated server, you'll want to also do the same for the server.
 
 Server: \DedicatedServer\engine\Modules
 
