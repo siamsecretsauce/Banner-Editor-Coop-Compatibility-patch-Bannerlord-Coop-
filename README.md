@@ -3,7 +3,8 @@ vibes maxed - code wack
 
 How to install
 
-Requirments
+Requirements
+
 Bannerlord 1.5.7 (not tested on any other versions.)
 
 https://github.com/Bannerlord-Coop-Team/BannerlordCoop/releases (tested on 0.1.9)
