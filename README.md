@@ -32,7 +32,7 @@ The server and every player need the same version, or Coop won't let the player 
 
 - **Confirmed in game (1.0.0):** an edited banner showed up for the other players and survived a relog and a server
   restart.
-- **Not confirmed in game yet:** the fix for player-founded kingdoms, added in 1.1.0. It passes its automated tests.
+- **Confirmed in game (1.1):** testers report that 1.1, which added the fix for player-founded kingdoms, works.
 
 ## Versions
 
