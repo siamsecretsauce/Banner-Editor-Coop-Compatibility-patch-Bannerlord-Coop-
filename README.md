@@ -43,8 +43,9 @@ before aren't known, so they can't come back by themselves when you leave.
 - **Confirmed in game (1.1):** testers report that 1.1, which added the fix for player-founded kingdoms, works.
 - **Confirmed in game (1.1.1):** banners of kingdom rulers, also in existing worlds, and of a newly founded kingdom keep
   their colours.
-- **Not tried in game yet:** getting the colours back after leaving a kingdom (1.2.0), and keeping them when the kingdom's
-  ruler edits the banner (1.2.1). Both pass their automated tests.
+- **Confirmed in game (1.2.1):** when the kingdom's ruler edits the banner, the other players' banners stay as they are, also
+  after a relog and a server restart.
+- **Not confirmed in game yet (1.2.0):** getting the colours back after leaving a kingdom. It passes its automated tests.
 
 ## Versions
 
