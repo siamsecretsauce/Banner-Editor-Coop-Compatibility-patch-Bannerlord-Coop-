@@ -339,7 +339,7 @@ static class Tests
         Call("OnApplicationTick", 0.1f);
         Call("OnApplicationTick", 0.1f);
         int n = Harmony.GetAllPatchedMethods().Count();
-        Ok(mode == "nocoop" ? n == 3 : n == 0, mode == "nocoop" ? "without Coop: loading is covered, edits are not sent, one log line" : "without Clan.PreAfterLoad: nothing patched, one log line");
+        Ok(mode == "nocoop" ? n == 4 : n == 0, mode == "nocoop" ? "without Coop: loading is covered, edits are not sent, one log line" : "without Clan.PreAfterLoad: nothing patched, one log line");
         return fails;
     }
 
@@ -423,7 +423,7 @@ static class Tests
         Call("OnBeforeInitialModuleScreenSetAsRoot");
         Call("OnGameStart", null, null);
         var ps = Harmony.GetPatchInfo(Pre);
-        Ok(ps.Prefixes.Count == 2 && ps.Prefixes.Count(p => p.owner == "coop.bannercolourfix") == 1, "installed once, next to Coop's own patch");
+        Ok(ps.Prefixes.Count == 3 && ps.Prefixes.Count(p => p.owner == "coop.bannercolourfix") == 2, "installed once, next to Coop's own patch");
         foreach (bool other in new[]
         {
             false,
@@ -530,6 +530,9 @@ static class Tests
             s.Enter();
             Set(typeof(Clan), c, "_kingdom", k);
             Repaint.Invoke(c, null);
+            Ok(Shown(s, "Player1") == Edited, "a repaint outside loading and joining leaves a player's vassal clan alone");
+            Set(typeof(Clan), c, "_kingdom", null);
+            c.Kingdom = k;
             Ok(Layers(Shown(s, "Player1")).Skip(1).All(l => l == "2.2"), "joining a kingdom still repaints");
         }
 
@@ -713,6 +716,169 @@ static class Tests
             var c = M("c", me: "Player1");
             Load(server, c);
             Ok(Shown(c, "Player1") == Edited, "first join shows the chosen banner");
+        }
+
+        Console.WriteLine("G. Joining and leaving kingdoms");
+        {
+            // The influence a clan loses by leaving needs a whole campaign.
+            h.Patch(AccessTools.Method(typeof(TaleWorlds.CampaignSystem.Actions.ChangeClanInfluenceAction), "Apply"), new HarmonyMethod(typeof(Tests), nameof(Skip)));
+            var memory = asm.GetType("CoopBannerColourFix.KingdomColours", true);
+            object Mem(string n, params object[] a) => memory.GetMethod(n, Any).Invoke(null, a);
+            var sent = AccessTools.Method(CoopType("GameInterface.Services.Clans.Patches.ClanKingdomBannerPatch"), "Postfix");
+            // As ChangeKingdomAction does on the server: the clan's kingdom is set, then Coop sends the banner. Players get Coop's synced kingdom, then the banner.
+            void Move(Machine server, string clan, string kingdom, params Machine[] clients)
+            {
+                server.Enter();
+                server.Clans[clan].Kingdom = kingdom == null ? null : server.Kingdoms[kingdom];
+                sent.Invoke(null, new object[] { server.Clans[clan] });
+                string kept = (string)Mem("Write");
+                foreach (var c in clients)
+                {
+                    c.Enter();
+                    c.Clans[clan].Kingdom = kingdom == null ? null : c.Kingdoms[kingdom];
+                }
+                Mem("Read", kept);
+                Deliver(server, clients);
+            }
+            bool Everywhere(string clan, string code, params Machine[] all) => all.All(m => Shown(m, clan) == code);
+            bool InColours(Machine m, int p, int i) => Layers(Shown(m, "Player1"))[0].StartsWith(p + ".") && Layers(Shown(m, "Player1")).Skip(1).All(l => l == i + "." + i);
+
+            (Machine, Machine, Machine) World(string banner)
+            {
+                Mem("Forget");
+                var server = M("server", true);
+                MakeKingdom(server, "ka", Made, 1, 2);
+                MakeKingdom(server, "kb", Made, 3, 4);
+                MakeClan(server, "Player1", banner, null, 40, 41);
+                MakeClan(server, "Player2", Code(7, 8));
+                var c1 = M("c1", me: "Player1"); var c2 = M("c2", me: "Player2");
+                Load(server, c1); Load(server, c2);
+                return (server, c1, c2);
+            }
+
+            var (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka", p1, p2);
+            Ok(InColours(srv, 1, 2) && InColours(p1, 1, 2) && InColours(p2, 1, 2), "joining a kingdom still shows the kingdom's colours");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "leaving brings every own colour back, for everyone");
+            Ok(srv.Clans["Player1"].Color == Col(40) && srv.Clans["Player1"].Color2 == Col(41), "and the clan's two colours match it");
+            var later = M("later", me: "Player2"); Load(srv, later);
+            Ok(Everywhere("Player1", Edited, later), "also for a player who joins later");
+            Ok((string)Mem("Write") == "", "nothing is remembered any more");
+
+            (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka", p1, p2);
+            string saved = (string)Mem("Write");
+            Mem("Forget");
+            var restarted = M("s2", true); Load(srv, restarted);
+            var b1 = M("b1", me: "Player1"); Load(srv, b1);
+            Mem("Read", saved);
+            Ok((string)Mem("Write") == saved && saved.Length > 0, "what is remembered survives saving and loading");
+            Move(restarted, "Player1", null, b1);
+            Ok(Everywhere("Player1", Edited, restarted, b1), "leaving after a server restart brings them back too");
+
+            (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka", p1, p2);
+            Move(srv, "Player1", "kb", p1, p2);
+            Ok(InColours(srv, 3, 4), "straight into another kingdom: that kingdom's colours");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "and the own colours after leaving it");
+
+            (srv, p1, p2) = World(Code(5, 6, 7));
+            Move(srv, "Player1", "ka", p1, p2);
+            Edit(p1, Huge);
+            Deliver(srv, p1, p2);
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "a banner edited in the kingdom reaches everyone");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "and stays as it is when the clan leaves");
+
+            // The ruler edits the kingdom's banner: Coop repaints the other clans. Player clans keep theirs.
+            (srv, p1, p2) = World(Edited);
+            srv.Enter();
+            Rule(srv.Kingdoms["ka"], srv.Clans["Player2"]);
+            srv.Clans["Player2"].Kingdom = srv.Kingdoms["ka"];
+            srv.Kingdoms["ka"].RulingClan = srv.Clans["Player2"];
+            Load(srv, p1); Load(srv, p2);
+            Move(srv, "Player1", "ka", p1, p2);
+            Edit(p1, Huge);
+            Deliver(srv, p1, p2);
+            srv.Enter();
+            MakeClan(srv, "clan_v", Code(8, 9)).Kingdom = srv.Kingdoms["ka"];
+            Load(srv, p1); Load(srv, p2);
+            Edit(p2, Code(60, 61, 62));
+            Deliver(srv, p1, p2);
+            Ok(Everywhere("Player2", Code(60, 61, 62), srv, p1, p2), "the ruler's edit reaches everyone");
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "and a player's vassal clan keeps its banner, for everyone");
+            Ok(Layers(Shown(srv, "clan_v"))[0] == "60.60" && Layers(Shown(srv, "clan_v"))[1] == "61.61" && Shown(p1, "clan_v") == Shown(srv, "clan_v"), "a computer clan gets the kingdom's new colours, as Coop does");
+            var afterEdit = M("s4", true); Load(srv, afterEdit);
+            var joinedLater = M("j4", me: "Player1"); Load(afterEdit, joinedLater);
+            Ok(Everywhere("Player1", Huge, afterEdit, joinedLater), "also after a restart and for a player who joins later");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Huge, srv, p1, p2), "and when it leaves the kingdom");
+
+            // A vassal that wears the kingdom's colours when the ruler edits.
+            (srv, p1, p2) = World(Edited);
+            srv.Enter();
+            Rule(srv.Kingdoms["ka"], srv.Clans["Player2"]);
+            srv.Clans["Player2"].Kingdom = srv.Kingdoms["ka"];
+            Load(srv, p1); Load(srv, p2);
+            Move(srv, "Player1", "ka", p1, p2);
+            string worn = Shown(srv, "Player1");
+            Edit(p2, Code(60, 61, 62));
+            Deliver(srv, p1, p2);
+            Ok(worn != Edited && Everywhere("Player1", worn, srv, p1, p2), "a vassal in the kingdom's colours stays as it is too");
+            Move(srv, "Player1", "kb", p1, p2);
+            Ok(InColours(srv, 3, 4), "joining the next kingdom repaints it as before");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "and its own colours still come back when it leaves");
+
+            // Joined before this version: its own colours are not known.
+            (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka", p1, p2);
+            Mem("Forget");
+            Move(srv, "Player1", "kb", p1, p2);
+            Ok((string)Mem("Write") == "", "older world: one kingdom's colours are not remembered as the clan's own");
+            Mem("Forget");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Layers(Shown(srv, "Player1")).Skip(1).All(l => l == "41.41") && Everywhere("Player1", Shown(srv, "Player1"), p1, p2), "older world: the game's two stored colours, as before");
+
+            // A design that was changed in place while remembered: the colours don't fit it any more.
+            (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka");
+            srv.Clans["Player1"].Banner.BannerDataList[1].MeshId = 333;
+            Move(srv, "Player1", null);
+            Ok(Layers(Shown(srv, "Player1")).Skip(1).All(l => l == "41.41"), "colours of another design are not used");
+
+            // Computer clans.
+            Mem("Forget");
+            srv = M("server", true);
+            MakeKingdom(srv, "ka", Made, 1, 2);
+            MakeClan(srv, "clan_a", Edited, null, 40, 41);
+            srv.Enter();
+            srv.Clans["clan_a"].Kingdom = srv.Kingdoms["ka"];
+            srv.Clans["clan_a"].Kingdom = null;
+            Ok(Shown(srv, "clan_a") != Edited && (string)Mem("Write") == "", "computer clans are left to the game");
+
+            // A founder who gives up the kingdom.
+            (srv, p1, p2) = World(Edited);
+            Found(srv, "Player1", "pk");
+            srv.Outbox.Clear();
+            srv.Enter();
+            srv.Clans["Player1"].Kingdom = null;
+            Ok(Shown(srv, "Player1") == Edited, "a founder who leaves keeps the banner");
+            // The server's option: a vassal's banner is never repainted.
+            memory.GetField("_keepOwn", Any).SetValue(null, true);
+            (srv, p1, p2) = World(Edited);
+            Move(srv, "Player1", "ka", p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "option on: own colours in someone else's kingdom, for everyone");
+            var joined = M("joined", me: "Player2"); Load(srv, joined);
+            var kept2 = M("s3", true); Load(srv, kept2);
+            Ok(Everywhere("Player1", Edited, joined, kept2), "option on: also for a later player and after a restart");
+            Move(srv, "Player1", null, p1, p2);
+            Ok(Everywhere("Player1", Edited, srv, p1, p2), "option on: and after leaving");
+            memory.GetField("_keepOwn", Any).SetValue(null, false);
+            Mem("Read", "nonsense;a|b;Player1|x|1,2|3;;Player9|1|1,x|1,2");
+            Ok((string)Mem("Write") == "", "damaged saved data is skipped");
         }
 
         Console.WriteLine($"{count - fails} of {count} passed");
