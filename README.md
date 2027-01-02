@@ -3,9 +3,9 @@
 vibes maxed - code wack
 
 Keeps player banners and their colours in Bannerlord Coop when they were made with Banner Editor. Without it, an edited
-banner goes back to the old one, or loses its colours, after a relog or a server restart.
+banner goes back to the old one, or loses its colours, after a relog, a server restart or leaving a kingdom.
 
-## [Download CoopBannerColourFix.zip](https://github.com/siamsecretsauce/Banner-Editor-Coop-Compatibility-patch-Bannerlord-Coop-/raw/main/Downloads/CoopBannerColourFix.zip) (version 1.1.1)
+## [Download CoopBannerColourFix.zip](https://github.com/siamsecretsauce/Banner-Editor-Coop-Compatibility-patch-Bannerlord-Coop-/raw/main/Downloads/CoopBannerColourFix.zip) (version 1.2.0)
 
 ## Requirements
 
@@ -28,14 +28,25 @@ banner goes back to the old one, or loses its colours, after a relog or a server
 
 The server and every player need the same version, or Coop won't let the player join.
 
+**Is your clan already in someone else's kingdom?** Edit your banner once more after updating to 1.2.0. Its own colours from
+before aren't known, so they can't come back by themselves when you leave.
+
+**Want to keep your own colours inside a kingdom too?** On the server, set `KeepOwnColoursInKingdom = true` in
+`CoopBannerColourFix\Settings\CoopBannerColourFix.ini` and restart it.
+
 ## Does it work?
 
 - **Confirmed in game (1.0.0):** an edited banner showed up for the other players and survived a relog and a server
   restart.
 - **Confirmed in game (1.1):** testers report that 1.1, which added the fix for player-founded kingdoms, works.
+- **Confirmed in game (1.1.1):** banners of kingdom rulers, also in existing worlds, and of a newly founded kingdom keep
+  their colours.
+- **Not tried in game yet (1.2.0):** getting the colours back after leaving a kingdom. It passes its automated tests.
 
 ## Versions
 
+- **1.2.0:** when a clan leaves a kingdom, its banner gets its own colours back instead of the game's two. New option for
+  the host: clans keep their own colours in a kingdom too.
 - **1.1.1:** the module is now called `CoopBannerColourFix`, so server managers no longer show it as server only. Coop's
   join check now includes it.
 - **1.1.0:** player-founded kingdoms keep their banner colours.
