@@ -33,7 +33,10 @@ before aren't known, so they can't come back by themselves when you leave.
 
 **Did a ruler's edit change your clan's banner before 1.2.1?** Edit your banner once more after updating.
 
-**Want to keep your own colours inside a kingdom too?** On the server, set `KeepOwnColoursInKingdom = true` in
+**Does your banner look broken inside a kingdom, as if parts had changed size?** The game paints all layers above the
+background in one colour, so layers that were hiding something or cutting out details show up. It comes back right when you leave.
+
+**Want to keep your own colours inside a kingdom too?** That also avoids the broken look. On the server, set `KeepOwnColoursInKingdom = true` in
 `CoopBannerColourFix\Settings\CoopBannerColourFix.ini` and restart it.
 
 ## Does it work?
@@ -43,8 +46,9 @@ before aren't known, so they can't come back by themselves when you leave.
 - **Confirmed in game (1.1):** testers report that 1.1, which added the fix for player-founded kingdoms, works.
 - **Confirmed in game (1.1.1):** banners of kingdom rulers, also in existing worlds, and of a newly founded kingdom keep
   their colours.
-- **Not tried in game yet:** getting the colours back after leaving a kingdom (1.2.0), and keeping them when the kingdom's
-  ruler edits the banner (1.2.1). Both pass their automated tests.
+- **Confirmed in game (1.2.1):** when the kingdom's ruler edits the banner, the other players' banners stay as they are, also
+  after a relog and a server restart.
+- **Confirmed in game (1.2.0):** a player who leaves a kingdom has their own banner again.
 
 ## Versions
 
